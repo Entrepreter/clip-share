@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// clip-share CLI — shared clipboard for devices on the same WiFi.
+// clipfi CLI — shared clipboard for devices on the same WiFi.
 //
-//   clip-share host <room-name>    Start the room's server AND sync this device. Prints a code.
-//   clip-share serve <room-name>   Start only the room's server (no local clipboard sync).
-//   clip-share ls                  List rooms available on this network.
-//   clip-share join <room-name>    Find a room on the network and join it (asks for the code).
-//   clip-share help                Show help.
+//   clipfi host <room-name>    Start the room's server AND sync this device. Prints a code.
+//   clipfi serve <room-name>   Start only the room's server (no local clipboard sync).
+//   clipfi ls                  List rooms available on this network.
+//   clipfi join <room-name>    Find a room on the network and join it (asks for the code).
+//   clipfi help                Show help.
 //
 // Flags:
 //   --code <code>    Room code for join (otherwise you'll be prompted)
@@ -38,14 +38,14 @@ function parse(argv) {
   return { positional, flags };
 }
 
-const HELP = `clip-share — shared clipboard for devices on the same WiFi
+const HELP = `clipfi — shared clipboard for devices on the same WiFi
 
 Usage:
-  clip-share host <room-name>    Start the room's server AND sync this device (prints the code)
-  clip-share serve <room-name>   Start only the room's server (no local clipboard sync)
-  clip-share ls                  List rooms available on this network
-  clip-share join <room-name>    Find a room on the network and join it (asks for the code)
-  clip-share help                Show this help
+  clipfi host <room-name>    Start the room's server AND sync this device (prints the code)
+  clipfi serve <room-name>   Start only the room's server (no local clipboard sync)
+  clipfi ls                  List rooms available on this network
+  clipfi join <room-name>    Find a room on the network and join it (asks for the code)
+  clipfi help                Show this help
 
 Flags:
   --code <code>    Room code for join (otherwise you'll be prompted)
@@ -55,9 +55,9 @@ Flags:
   --server <url>   Join a server URL directly, skipping discovery
 
 Examples:
-  clip-share host office
-  clip-share ls
-  clip-share join office --name "Work Laptop"
+  clipfi host office
+  clipfi ls
+  clipfi join office --name "Work Laptop"
 `;
 
 const genCode = () => String(Math.floor(1000 + Math.random() * 9000));
@@ -87,7 +87,7 @@ async function cmdLs() {
   process.stdout.write("Scanning the network for rooms...\n");
   const rooms = await browseRooms(2500);
   if (rooms.length === 0) {
-    console.log("No rooms found. (Make sure a host is running `clip-share host <name>` on this WiFi.)");
+    console.log("No rooms found. (Make sure a host is running `clipfi host <name>` on this WiFi.)");
     return;
   }
   const w = Math.max(4, ...rooms.map((r) => r.room.length));
@@ -95,7 +95,7 @@ async function cmdLs() {
   for (const r of rooms) {
     console.log(r.room.padEnd(w) + "   " + String(r.host || "?").padEnd(20) + " " + `${r.address}:${r.port}`);
   }
-  console.log(`\nJoin one with:  clip-share join <room-name>`);
+  console.log(`\nJoin one with:  clipfi join <room-name>`);
 }
 
 async function resolveRoom(name) {
@@ -104,14 +104,14 @@ async function resolveRoom(name) {
 }
 
 async function cmdJoin(name, flags) {
-  if (!name) { console.error("Error: which room? e.g. clip-share join office"); process.exit(1); }
+  if (!name) { console.error("Error: which room? e.g. clipfi join office"); process.exit(1); }
 
   let serverUrl = flags.server;
   if (!serverUrl) {
     process.stdout.write(`Looking for room "${name}" on the network...\n`);
     const hit = await resolveRoom(name);
     if (!hit) {
-      console.error(`Room "${name}" not found. Run  clip-share ls  to see what's available.`);
+      console.error(`Room "${name}" not found. Run  clipfi ls  to see what's available.`);
       process.exit(1);
     }
     serverUrl = `https://${hit.address}:${hit.port}`;
@@ -137,14 +137,14 @@ function serverEnv(name, code, flags) {
 }
 
 async function cmdServe(name, flags) {
-  if (!name) { console.error("Error: name the room, e.g. clip-share serve office"); process.exit(1); }
+  if (!name) { console.error("Error: name the room, e.g. clipfi serve office"); process.exit(1); }
   const code = flags.code ? String(flags.code) : genCode();
   const child = run("server.js", [], serverEnv(name, code, flags));
   child.on("exit", (c) => process.exit(c ?? 0));
 }
 
 async function cmdHost(name, flags) {
-  if (!name) { console.error("Error: name the room, e.g. clip-share host office"); process.exit(1); }
+  if (!name) { console.error("Error: name the room, e.g. clipfi host office"); process.exit(1); }
   const port = flags.port || process.env.PORT || 3000;
   const code = flags.code ? String(flags.code) : genCode();
 

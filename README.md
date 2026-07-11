@@ -1,4 +1,4 @@
-# clip-share
+# clipfi
 
 Shared clipboard for devices on the same WiFi. A host starts a **named room** and gets a
 **join code**. Other devices **discover rooms on the network** and join with that code. Once
@@ -14,44 +14,40 @@ Needs [Node.js](https://nodejs.org) 18+ on every device that runs the CLI.
 **From npm (once published):**
 
 ```bash
-npm install -g @entrepreter/clip-share
+npm install -g clipfi
 ```
 
-(The command is still `clip-share` after install — only the package name is scoped.)
+(The command is still `clipfi` after install — only the package name is scoped.)
 
 **From this folder (before publishing):**
 
 ```bash
-cd clip-share
+cd clipfi
 npm install
-npm link          # gives you the global `clip-share` command (or: npm install -g .)
+npm link          # gives you the global `clipfi` command (or: npm install -g .)
 ```
 
-Prefer not to install globally? Use `node cli.js <command>` instead of `clip-share <command>`.
+Prefer not to install globally? Use `node cli.js <command>` instead of `clipfi <command>`.
 
-Certificates are stored in `~/.clip-share/certs` (a user-writable location), so a global
+Certificates are stored in `~/.clipfi/certs` (a user-writable location), so a global
 install works without permission issues.
 
 ### Publishing (GitHub + npm)
 
-The project is release-ready: git-initialized with an initial commit, `.gitignore`, MIT
-`LICENSE`, and an npm `files` whitelist. Two things to do first:
+The project is release-ready: git-initialized with commits authored as
+`Shivam Singh <entrepreter@gmail.com>`, `.gitignore`, MIT `LICENSE`, and an npm `files`
+whitelist. The package name is `clipfi` (unscoped, available on npm) and the GitHub URLs point
+to `github.com/entrepreter/clipfi` — adjust if your GitHub username differs.
 
-1. Replace `Entrepreter` in `package.json` (`homepage`, `repository`, `bugs`) with your
-   GitHub username.
-2. The unscoped name `clip-share` is taken on npm, so this package publishes under the scope
-   `@entrepreter/clip-share`. The scope must match your npm username (`npm whoami`) — change it if
-   yours differs.
-
-**Push to GitHub** (create an empty repo named `clip-share` on github.com first, or use the
+**Push to GitHub** (create an empty repo named `clipfi` on github.com first, or use the
 `gh` CLI):
 
 ```bash
 # option A: GitHub CLI
-gh repo create clip-share --public --source=. --remote=origin --push
+gh repo create clipfi --public --source=. --remote=origin --push
 
 # option B: manual
-git remote add origin https://github.com/entrepreter/clip-share.git
+git remote add origin https://github.com/entrepreter/clipfi.git
 git branch -M main
 git push -u origin main
 ```
@@ -63,7 +59,7 @@ npm login
 npm publish            # uses publishConfig.access=public
 ```
 
-Then anyone can install it with `npm install -g @entrepreter/clip-share`. For updates:
+Then anyone can install it with `npm install -g clipfi`. For updates:
 `npm version patch && git push --follow-tags && npm publish`.
 
 > Tip: run `npm pack --dry-run` to preview exactly which files get published.
@@ -73,7 +69,7 @@ Then anyone can install it with `npm install -g @entrepreter/clip-share`. For up
 **1. On the host machine — start a room:**
 
 ```bash
-clip-share host office
+clipfi host office
 ```
 
 This prints the room's **join code** (e.g. `4821`), a QR code, and starts syncing the host's
@@ -82,7 +78,7 @@ own clipboard. Leave it running.
 **2. On another machine — see what's on the network:**
 
 ```bash
-clip-share ls
+clipfi ls
 ```
 
 ```
@@ -93,7 +89,7 @@ office   shivam-pc.local      192.168.1.42:3000
 **3. Join by name and enter the code:**
 
 ```bash
-clip-share join office
+clipfi join office
 Enter the room code: 4821
 ```
 
@@ -106,11 +102,11 @@ the code, and go.
 
 | Command | What it does |
 | --- | --- |
-| `clip-share host <name>` | Start the room's server **and** sync this device. Prints the join code. |
-| `clip-share serve <name>` | Start only the server (a hub; doesn't sync this device's clipboard). |
-| `clip-share ls` | List rooms available on this WiFi. |
-| `clip-share join <name>` | Find the room on the network and join it (prompts for the code). |
-| `clip-share help` | Show help. |
+| `clipfi host <name>` | Start the room's server **and** sync this device. Prints the join code. |
+| `clipfi serve <name>` | Start only the server (a hub; doesn't sync this device's clipboard). |
+| `clipfi ls` | List rooms available on this WiFi. |
+| `clipfi join <name>` | Find the room on the network and join it (prompts for the code). |
+| `clipfi help` | Show help. |
 
 Flags: `--code <code>` (skip the prompt), `--name <name>` (device label), `--port <n>`,
 `--poll <ms>`, `--server <url>` (join a URL directly, skipping discovery).
@@ -119,7 +115,7 @@ Flags: `--code <code>` (skip the prompt), `--name <name>` (device label), `--por
 
 - **CLI / native (`host`, `join`)** — true background sync. Copy anywhere, in any app, no window
   needed. This is the recommended way on laptops/desktops.
-- **Browser** — auto-syncs while the clip-share tab is in front (the browser asks for clipboard
+- **Browser** — auto-syncs while the clipfi tab is in front (the browser asks for clipboard
   permission once). A browser tab *cannot* read the clipboard while it's in the background — that's
   a security rule in every browser and OS, which is exactly why the native CLI helper exists.
 
@@ -137,7 +133,7 @@ background access on phones, so here's what's actually achievable per platform:
   notification/foreground-service is required — close but not invisible.
 - **iOS:** Apple does **not** allow any third-party app to read the clipboard in the background;
   only the system's own Universal Clipboard can. The realistic iOS experience is: a Share-sheet
-  extension ("Share → clip-share") to push, and open/tap to paste. Not fully automatic — that's an
+  extension ("Share → clipfi") to push, and open/tap to paste. Not fully automatic — that's an
   Apple platform limit, not a design choice.
 
 **Today, with zero install, a phone joins via the browser:** scan the QR the host prints (or open
@@ -164,7 +160,7 @@ Works on **Windows, macOS, and Linux** — same commands everywhere.
 - First run of `host`/`serve` may trigger a **firewall prompt** (Windows Defender / macOS) — allow
   it on **private networks** so other devices can connect, and so mDNS discovery works.
 - Discovery uses mDNS/Bonjour. If `ls` shows nothing (some corporate/guest networks block
-  multicast), join directly: `clip-share join <name> --server https://<host-ip>:3000`.
+  multicast), join directly: `clipfi join <name> --server https://<host-ip>:3000`.
 
 ## The certificate warning (expected)
 
@@ -184,7 +180,7 @@ Install [`mkcert`](https://github.com/FiloSottile/mkcert), run `mkcert -install`
 
 ## Files
 
-- `cli.js` — the `clip-share` command (host / serve / ls / join).
+- `cli.js` — the `clipfi` command (host / serve / ls / join).
 - `server.js` — HTTPS + WebSocket hub for one named, code-authenticated room; mDNS advertising.
 - `helper.js` — background OS-clipboard sync client.
 - `discovery.js` — mDNS publish/browse.

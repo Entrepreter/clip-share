@@ -1,4 +1,4 @@
-// clip-share helper — native background clipboard sync for one device.
+// clipfi helper — native background clipboard sync for one device.
 // Connects to a room's server, authenticates with the room code, then syncs the
 // OS clipboard both ways in the background. No browser tab required.
 //

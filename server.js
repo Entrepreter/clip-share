@@ -1,5 +1,5 @@
-// clip-share server — hosts one named, code-authenticated room and advertises it on the LAN.
-// Devices discover it with `clip-share ls` and join with the room's code (the shared secret).
+// clipfi server — hosts one named, code-authenticated room and advertises it on the LAN.
+// Devices discover it with `clipfi ls` and join with the room's code (the shared secret).
 //
 // Config via env (the CLI sets these for you):
 //   ROOM_NAME   name of the room            (default: "<hostname>-room")
@@ -45,7 +45,7 @@ const LAN_IP = getLanIP();
 // --- Self-signed cert (auto, with LAN IP in SAN) -----------------------------
 function loadOrCreateCert() {
   // Store in a user-writable dir so global npm installs work (can't write into node_modules).
-  const certDir = process.env.CLIP_SHARE_CERT_DIR || path.join(os.homedir(), ".clip-share", "certs");
+  const certDir = process.env.CLIPFI_CERT_DIR || path.join(os.homedir(), ".clipfi", "certs");
   const keyPath = path.join(certDir, "key.pem");
   const certPath = path.join(certDir, "cert.pem");
   const metaPath = path.join(certDir, "meta.json");
@@ -143,16 +143,16 @@ wss.on("connection", (ws) => {
 server.listen(PORT, "0.0.0.0", () => {
   const url = `https://${LAN_IP}:${PORT}`;
   QRCode.toString(url, { type: "terminal", small: true }).then((qr) => {
-    console.log("\n  clip-share — room is live");
+    console.log("\n  clipfi — room is live");
     console.log("  ------------------------------------------------");
     console.log(`  Room name:   ${room.name}`);
     console.log(`  Join code:   ${room.code}`);
     console.log(`  Web / URL:   ${url}   (this device: https://localhost:${PORT})`);
-    console.log(`  Discover:    others can run  clip-share ls`);
+    console.log(`  Discover:    others can run  clipfi ls`);
     console.log("\n" + qr);
   }).catch(() => {});
 
-  // Advertise on the LAN so `clip-share ls` finds it.
+  // Advertise on the LAN so `clipfi ls` finds it.
   try {
     const pub = publishRoom({ name: room.name, port: PORT });
     const cleanup = () => { try { pub.stop(); } catch {}; process.exit(0); };
