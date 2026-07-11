@@ -48,7 +48,7 @@ The project is release-ready: git-initialized with an initial commit, `.gitignor
 gh repo create clip-share --public --source=. --remote=origin --push
 
 # option B: manual
-git remote add origin https://github.com/Entrepreter/clip-share.git
+git remote add origin https://github.com/entrepreter/clip-share.git
 git branch -M main
 git push -u origin main
 ```
