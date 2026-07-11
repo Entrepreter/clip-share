@@ -14,8 +14,10 @@ Needs [Node.js](https://nodejs.org) 18+ on every device that runs the CLI.
 **From npm (once published):**
 
 ```bash
-npm install -g clip-share
+npm install -g @entrepreter/clip-share
 ```
+
+(The command is still `clip-share` after install — only the package name is scoped.)
 
 **From this folder (before publishing):**
 
@@ -37,8 +39,9 @@ The project is release-ready: git-initialized with an initial commit, `.gitignor
 
 1. Replace `Entrepreter` in `package.json` (`homepage`, `repository`, `bugs`) with your
    GitHub username.
-2. The npm name `clip-share` may already be taken — check with `npm view clip-share`. If it is,
-   rename `name` in `package.json` (e.g. a scope: `@yourname/clip-share`).
+2. The unscoped name `clip-share` is taken on npm, so this package publishes under the scope
+   `@entrepreter/clip-share`. The scope must match your npm username (`npm whoami`) — change it if
+   yours differs.
 
 **Push to GitHub** (create an empty repo named `clip-share` on github.com first, or use the
 `gh` CLI):
@@ -60,7 +63,7 @@ npm login
 npm publish            # uses publishConfig.access=public
 ```
 
-Then anyone can install it with `npm install -g clip-share` (or your scoped name). For updates:
+Then anyone can install it with `npm install -g @entrepreter/clip-share`. For updates:
 `npm version patch && git push --follow-tags && npm publish`.
 
 > Tip: run `npm pack --dry-run` to preview exactly which files get published.

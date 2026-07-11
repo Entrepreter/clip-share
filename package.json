@@ -1,5 +1,5 @@
 {
-  "name": "clip-share",
+  "name": "@entrepreter/clip-share",
   "version": "1.0.0",
   "description": "Shared clipboard for devices on the same WiFi — named rooms, code auth, LAN discovery, background sync.",
   "type": "module",
