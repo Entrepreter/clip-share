@@ -30,17 +30,40 @@ Prefer not to install globally? Use `node cli.js <command>` instead of `clip-sha
 Certificates are stored in `~/.clip-share/certs` (a user-writable location), so a global
 install works without permission issues.
 
-### Publishing to npm (for the maintainer)
+### Publishing (GitHub + npm)
 
-The package is publish-ready (`files` whitelist, `bin`, `engines`, MIT license). To publish:
+The project is release-ready: git-initialized with an initial commit, `.gitignore`, MIT
+`LICENSE`, and an npm `files` whitelist. Two things to do first:
+
+1. Replace `YOUR_GITHUB_USERNAME` in `package.json` (`homepage`, `repository`, `bugs`) with your
+   GitHub username.
+2. The npm name `clip-share` may already be taken — check with `npm view clip-share`. If it is,
+   rename `name` in `package.json` (e.g. a scope: `@yourname/clip-share`).
+
+**Push to GitHub** (create an empty repo named `clip-share` on github.com first, or use the
+`gh` CLI):
+
+```bash
+# option A: GitHub CLI
+gh repo create clip-share --public --source=. --remote=origin --push
+
+# option B: manual
+git remote add origin https://github.com/YOUR_GITHUB_USERNAME/clip-share.git
+git branch -M main
+git push -u origin main
+```
+
+**Publish to npm:**
 
 ```bash
 npm login
-npm publish            # name must be available on the registry; rename in package.json if taken
+npm publish            # uses publishConfig.access=public
 ```
 
-Then every device just does `npm install -g clip-share`. Bump `version` in `package.json` for
-updates (`npm version patch && npm publish`).
+Then anyone can install it with `npm install -g clip-share` (or your scoped name). For updates:
+`npm version patch && git push --follow-tags && npm publish`.
+
+> Tip: run `npm pack --dry-run` to preview exactly which files get published.
 
 ## The flow
 
