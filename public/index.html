@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>clip-share</title>
+<style>
+  :root {
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --text:#e7e9ee; --muted:#9aa2b1; --accent:#5b8cff; --good:#3ecf8e; --bad:#ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--text); display:flex; justify-content:center; padding:24px 16px; }
+  .app { width:100%; max-width:560px; }
+  h1 { font-size:20px; margin:0 0 2px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:20px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+  input,textarea { width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:9px; padding:10px 12px; font:inherit; outline:none; }
+  input:focus,textarea:focus { border-color:var(--accent); }
+  textarea { resize:vertical; min-height:84px; }
+  .row { display:flex; gap:10px; } .row > * { flex:1; }
+  button { border:0; border-radius:9px; padding:10px 14px; font:inherit; font-weight:600; color:#fff; background:var(--accent); cursor:pointer; }
+  button.ghost { background:var(--panel2); border:1px solid var(--line); color:var(--text); }
+  .mt { margin-top:12px; } .hidden { display:none !important; }
+  .roomname { font-size:22px; font-weight:800; }
+  .muted { color:var(--muted); font-size:13px; }
+  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); color:var(--good); }
+  .listitem { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid var(--line); }
+  .listitem:first-child { border-top:0; }
+  .clip { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:10px; }
+  .clip .meta { display:flex; justify-content:space-between; margin-bottom:6px; }
+  .clip pre { margin:0; white-space:pre-wrap; word-break:break-word; font:inherit; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--panel2); border:1px solid var(--line); padding:10px 16px; border-radius:10px; opacity:0; transition:opacity .2s; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>clip-share</h1>
+  <div class="sub">Shared clipboard for devices on the same WiFi.</div>
+
+  <!-- JOIN -->
+  <div id="join">
+    <div class="card">
+      <div class="muted">Room</div>
+      <div class="roomname" id="roomNameJoin">…</div>
+      <label class="mt" for="name">Your device name</label>
+      <input id="name" placeholder="e.g. Shivam's Phone" />
+      <label class="mt" for="code">Room code</label>
+      <div class="row">
+        <input id="code" inputmode="numeric" placeholder="code from the host" />
+        <button id="btnJoin" style="flex:0 0 auto">Join</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM -->
+  <div id="room" class="hidden">
+    <div class="card">
+      <div class="muted">Connected to room</div>
+      <div class="roomname" id="roomName">…</div>
+    </div>
+
+    <div class="card">
+      <label for="clipText">Send to the room</label>
+      <textarea id="clipText" placeholder="Type or paste here…"></textarea>
+      <div class="row mt">
+        <button id="btnGrab" class="ghost">Paste from clipboard</button>
+        <button id="btnSend">Send</button>
+      </div>
+      <label class="mt"><input type="checkbox" id="autoCopy" style="width:auto; margin-right:6px" checked />Auto-copy received items to my clipboard</label>
+      <label><input type="checkbox" id="autoSend" style="width:auto; margin-right:6px" checked />Auto-send my clipboard while this tab is in front</label>
+      <div class="muted" id="autoNote"></div>
+    </div>
+
+    <div class="card">
+      <label>Received</label>
+      <div id="clips"><div class="muted">Nothing yet.</div></div>
+    </div>
+
+    <div class="card">
+      <label>Members</label>
+      <div id="members"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host);
+  let deviceId = null, joined = false, roomName = "";
+  let lastSeen = null, pollTimer = null;
+
+  const toast = (m) => { const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),1600); };
+  const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  // Show the room name (from the server) as soon as we can.
+  fetch("/room").then(r=>r.json()).then(d=>{ roomName=d.name||""; $("roomNameJoin").textContent=roomName; }).catch(()=>{});
+
+  // Prefill code from ?code= (e.g. a shared link).
+  const params = new URLSearchParams(location.search);
+  if (params.get("code")) $("code").value = params.get("code").replace(/\D/g,"");
+
+  async function readClipboard(){ try { return await navigator.clipboard.readText(); } catch { return null; } }
+  async function writeClipboard(t){ try { await navigator.clipboard.writeText(t); lastSeen=t; return true; } catch { return false; } }
+
+  $("btnJoin").onclick = () => {
+    const code = $("code").value.trim();
+    if (!code) return toast("Enter the room code");
+    send({ type:"auth", code, name: ($("name").value.trim() || "Device") });
+  };
+
+  $("btnGrab").onclick = async () => { const t=await readClipboard(); if (t!=null){ $("clipText").value=t; toast("Pulled from clipboard"); } };
+  $("btnSend").onclick = () => { const text=$("clipText").value; if(!text) return toast("Nothing to send"); lastSeen=text; send({type:"clip",text}); toast("Sent"); };
+
+  async function pollClipboard(){
+    if (!$("autoSend").checked || document.hidden || !joined) return;
+    let text; try { text = await navigator.clipboard.readText(); } catch { return; }
+    if (text!=null && text!=="" && text!==lastSeen){ lastSeen=text; send({type:"clip",text}); toast("Auto-sent clipboard"); }
+  }
+  function updateAutoNote(){ $("autoNote").textContent = $("autoSend").checked ? "Copy anything while this tab is in front and it syncs automatically." : ""; }
+  $("autoSend").addEventListener("change", async ()=>{ updateAutoNote(); if($("autoSend").checked){ try{ lastSeen=await navigator.clipboard.readText(); }catch{} if(!pollTimer) pollTimer=setInterval(pollClipboard,1000); } });
+
+  document.addEventListener("copy", ()=>{ if(!$("autoSend").checked||!joined) return; const text=(window.getSelection&&window.getSelection().toString())||""; if(text&&text!==lastSeen){ lastSeen=text; send({type:"clip",text}); toast("Shared with room"); } });
+
+  function renderMembers(list){ const el=$("members"); el.innerHTML=""; list.forEach(m=>{ const row=document.createElement("div"); row.className="listitem"; row.innerHTML="<span>"+escapeHtml(m.name)+'</span><span class="pill">connected</span>'; el.appendChild(row); }); }
+
+  function addClip(text, from){
+    const box=$("clips"); if(box.firstChild&&box.firstChild.className==="muted") box.innerHTML="";
+    const wrap=document.createElement("div"); wrap.className="clip";
+    const meta=document.createElement("div"); meta.className="meta"; meta.innerHTML='<span class="muted">from '+escapeHtml(from||"?")+"</span>";
+    const copy=document.createElement("button"); copy.className="ghost"; copy.textContent="Copy"; copy.style.padding="4px 10px"; copy.style.fontSize="12px";
+    copy.onclick=async()=>{ (await writeClipboard(text))?toast("Copied"):toast("Copy blocked"); };
+    meta.appendChild(copy);
+    const pre=document.createElement("pre"); pre.textContent=text;
+    wrap.append(meta,pre); box.prepend(wrap);
+  }
+
+  ws.onmessage = async (ev) => {
+    const msg = JSON.parse(ev.data);
+    switch (msg.type) {
+      case "hello": deviceId=msg.deviceId; roomName=msg.room?.name||roomName; $("roomNameJoin").textContent=roomName; break;
+      case "joined":
+        joined=true; roomName=msg.room?.name||roomName;
+        $("roomName").textContent=roomName; $("join").classList.add("hidden"); $("room").classList.remove("hidden");
+        updateAutoNote(); if($("autoSend").checked && !pollTimer) pollTimer=setInterval(pollClipboard,1000);
+        toast("Joined "+roomName);
+        break;
+      case "denied": toast(msg.reason||"Denied"); break;
+      case "members": renderMembers(msg.members||[]); break;
+      case "clip":
+        addClip(msg.text, msg.from);
+        if($("autoCopy").checked){ const ok=await writeClipboard(msg.text); toast(ok?"Copied to clipboard":"New item received"); }
+        else toast("New item received");
+        break;
+      case "error": toast(msg.message); break;
+    }
+  };
+  ws.onclose = () => toast("Disconnected");
+})();
+</script>
+</body>
+</html>

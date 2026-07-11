@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# generated self-signed certs (also stored in ~/.clip-share)
+certs/
+
+# local dev / scratch
+test-*.mjs
+*.log
+.DS_Store
+
+# env
+.env
