@@ -1,4 +1,4 @@
-# clipfi
+# copifi
 
 Shared clipboard for devices on the same WiFi. A host starts a **named room** and gets a
 **join code**. Other devices **discover rooms on the network** and join with that code. Once
@@ -14,43 +14,42 @@ Needs [Node.js](https://nodejs.org) 18+ on every device that runs the CLI.
 **From npm (once published):**
 
 ```bash
-npm install -g @entrepreter/clipfi
+npm install -g copifi
 ```
-
-(The command is still `clipfi` after install — only the package name is scoped.)
 
 **From this folder (before publishing):**
 
 ```bash
-cd clipfi
+cd copifi
 npm install
-npm link          # gives you the global `clipfi` command (or: npm install -g .)
+npm link          # gives you the global `copifi` command (or: npm install -g .)
 ```
 
-Prefer not to install globally? Use `node cli.js <command>` instead of `clipfi <command>`.
+Prefer not to install globally? Use `node cli.js <command>` instead of `copifi <command>`.
 
-Certificates are stored in `~/.clipfi/certs` (a user-writable location), so a global
+Certificates are stored in `~/.copifi/certs` (a user-writable location), so a global
 install works without permission issues.
 
 ### Publishing (GitHub + npm)
 
 The project is release-ready: git-initialized with commits authored as
 `Shivam Singh <entrepreter@gmail.com>`, `.gitignore`, MIT `LICENSE`, and an npm `files`
-whitelist. npm blocks the plain name `clipfi` (too similar to an existing package), so it
-publishes under the scope **`@entrepreter/clipfi`**. The scope must match your npm username
-(`npm whoami`) — change it in `package.json` if yours differs. The GitHub URLs point to
-`github.com/entrepreter/clipfi`. The installed command is still `clipfi` regardless of the
-package name.
+whitelist. The package name is **`copifi`** (unscoped, available on npm). The GitHub URLs point
+to `github.com/entrepreter/copifi` — adjust if your GitHub username differs.
 
-**Push to GitHub** (create an empty repo named `clipfi` on github.com first, or use the
+> If `npm publish` is rejected with a "too similar" error, publish scoped instead: set `name` to
+> `@<your-npm-username>/copifi` in `package.json` and run `npm publish --access public`. The
+> installed command stays `copifi` either way.
+
+**Push to GitHub** (create an empty repo named `copifi` on github.com first, or use the
 `gh` CLI):
 
 ```bash
 # option A: GitHub CLI
-gh repo create clipfi --public --source=. --remote=origin --push
+gh repo create copifi --public --source=. --remote=origin --push
 
 # option B: manual
-git remote add origin https://github.com/entrepreter/clipfi.git
+git remote add origin https://github.com/entrepreter/copifi.git
 git branch -M main
 git push -u origin main
 ```
@@ -59,10 +58,10 @@ git push -u origin main
 
 ```bash
 npm login
-npm publish --access public   # required for the first publish of a scoped package
+npm publish
 ```
 
-Then anyone can install it with `npm install -g @entrepreter/clipfi`. For updates:
+Then anyone can install it with `npm install -g copifi`. For updates:
 `npm version patch && git push --follow-tags && npm publish`.
 
 > Tip: run `npm pack --dry-run` to preview exactly which files get published.
@@ -72,7 +71,7 @@ Then anyone can install it with `npm install -g @entrepreter/clipfi`. For update
 **1. On the host machine — start a room:**
 
 ```bash
-clipfi host office
+copifi host office
 ```
 
 This prints the room's **join code** (e.g. `4821`), a QR code, and starts syncing the host's
@@ -81,7 +80,7 @@ own clipboard. Leave it running.
 **2. On another machine — see what's on the network:**
 
 ```bash
-clipfi ls
+copifi ls
 ```
 
 ```
@@ -92,7 +91,7 @@ office   shivam-pc.local      192.168.1.42:3000
 **3. Join by name and enter the code:**
 
 ```bash
-clipfi join office
+copifi join office
 Enter the room code: 4821
 ```
 
@@ -105,11 +104,11 @@ the code, and go.
 
 | Command | What it does |
 | --- | --- |
-| `clipfi host <name>` | Start the room's server **and** sync this device. Prints the join code. |
-| `clipfi serve <name>` | Start only the server (a hub; doesn't sync this device's clipboard). |
-| `clipfi ls` | List rooms available on this WiFi. |
-| `clipfi join <name>` | Find the room on the network and join it (prompts for the code). |
-| `clipfi help` | Show help. |
+| `copifi host <name>` | Start the room's server **and** sync this device. Prints the join code. |
+| `copifi serve <name>` | Start only the server (a hub; doesn't sync this device's clipboard). |
+| `copifi ls` | List rooms available on this WiFi. |
+| `copifi join <name>` | Find the room on the network and join it (prompts for the code). |
+| `copifi help` | Show help. |
 
 Flags: `--code <code>` (skip the prompt), `--name <name>` (device label), `--port <n>`,
 `--poll <ms>`, `--server <url>` (join a URL directly, skipping discovery).
@@ -118,7 +117,7 @@ Flags: `--code <code>` (skip the prompt), `--name <name>` (device label), `--por
 
 - **CLI / native (`host`, `join`)** — true background sync. Copy anywhere, in any app, no window
   needed. This is the recommended way on laptops/desktops.
-- **Browser** — auto-syncs while the clipfi tab is in front (the browser asks for clipboard
+- **Browser** — auto-syncs while the copifi tab is in front (the browser asks for clipboard
   permission once). A browser tab *cannot* read the clipboard while it's in the background — that's
   a security rule in every browser and OS, which is exactly why the native CLI helper exists.
 
@@ -136,7 +135,7 @@ background access on phones, so here's what's actually achievable per platform:
   notification/foreground-service is required — close but not invisible.
 - **iOS:** Apple does **not** allow any third-party app to read the clipboard in the background;
   only the system's own Universal Clipboard can. The realistic iOS experience is: a Share-sheet
-  extension ("Share → clipfi") to push, and open/tap to paste. Not fully automatic — that's an
+  extension ("Share → copifi") to push, and open/tap to paste. Not fully automatic — that's an
   Apple platform limit, not a design choice.
 
 **Today, with zero install, a phone joins via the browser:** scan the QR the host prints (or open
@@ -163,7 +162,7 @@ Works on **Windows, macOS, and Linux** — same commands everywhere.
 - First run of `host`/`serve` may trigger a **firewall prompt** (Windows Defender / macOS) — allow
   it on **private networks** so other devices can connect, and so mDNS discovery works.
 - Discovery uses mDNS/Bonjour. If `ls` shows nothing (some corporate/guest networks block
-  multicast), join directly: `clipfi join <name> --server https://<host-ip>:3000`.
+  multicast), join directly: `copifi join <name> --server https://<host-ip>:3000`.
 
 ## The certificate warning (expected)
 
@@ -183,7 +182,7 @@ Install [`mkcert`](https://github.com/FiloSottile/mkcert), run `mkcert -install`
 
 ## Files
 
-- `cli.js` — the `clipfi` command (host / serve / ls / join).
+- `cli.js` — the `copifi` command (host / serve / ls / join).
 - `server.js` — HTTPS + WebSocket hub for one named, code-authenticated room; mDNS advertising.
 - `helper.js` — background OS-clipboard sync client.
 - `discovery.js` — mDNS publish/browse.
