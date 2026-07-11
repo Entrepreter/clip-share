@@ -35,7 +35,7 @@ install works without permission issues.
 The project is release-ready: git-initialized with an initial commit, `.gitignore`, MIT
 `LICENSE`, and an npm `files` whitelist. Two things to do first:
 
-1. Replace `YOUR_GITHUB_USERNAME` in `package.json` (`homepage`, `repository`, `bugs`) with your
+1. Replace `Entrepreter` in `package.json` (`homepage`, `repository`, `bugs`) with your
    GitHub username.
 2. The npm name `clip-share` may already be taken — check with `npm view clip-share`. If it is,
    rename `name` in `package.json` (e.g. a scope: `@yourname/clip-share`).
@@ -48,7 +48,7 @@ The project is release-ready: git-initialized with an initial commit, `.gitignor
 gh repo create clip-share --public --source=. --remote=origin --push
 
 # option B: manual
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/clip-share.git
+git remote add origin https://github.com/Entrepreter/clip-share.git
 git branch -M main
 git push -u origin main
 ```

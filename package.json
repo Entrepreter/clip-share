@@ -36,13 +36,13 @@
   ],
   "author": "Shivam Singh",
   "license": "MIT",
-  "homepage": "https://github.com/YOUR_GITHUB_USERNAME/clip-share#readme",
+  "homepage": "https://github.com/Entrepreter/clip-share#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YOUR_GITHUB_USERNAME/clip-share.git"
+    "url": "git+https://github.com/Entrepreter/clip-share.git"
   },
   "bugs": {
-    "url": "https://github.com/YOUR_GITHUB_USERNAME/clip-share/issues"
+    "url": "https://github.com/Entrepreter/clip-share/issues"
   },
   "publishConfig": {
     "access": "public"
