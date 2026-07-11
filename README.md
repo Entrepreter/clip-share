@@ -14,7 +14,7 @@ Needs [Node.js](https://nodejs.org) 18+ on every device that runs the CLI.
 **From npm (once published):**
 
 ```bash
-npm install -g clipfi
+npm install -g @entrepreter/clipfi
 ```
 
 (The command is still `clipfi` after install — only the package name is scoped.)
@@ -36,8 +36,11 @@ install works without permission issues.
 
 The project is release-ready: git-initialized with commits authored as
 `Shivam Singh <entrepreter@gmail.com>`, `.gitignore`, MIT `LICENSE`, and an npm `files`
-whitelist. The package name is `clipfi` (unscoped, available on npm) and the GitHub URLs point
-to `github.com/entrepreter/clipfi` — adjust if your GitHub username differs.
+whitelist. npm blocks the plain name `clipfi` (too similar to an existing package), so it
+publishes under the scope **`@entrepreter/clipfi`**. The scope must match your npm username
+(`npm whoami`) — change it in `package.json` if yours differs. The GitHub URLs point to
+`github.com/entrepreter/clipfi`. The installed command is still `clipfi` regardless of the
+package name.
 
 **Push to GitHub** (create an empty repo named `clipfi` on github.com first, or use the
 `gh` CLI):
@@ -56,10 +59,10 @@ git push -u origin main
 
 ```bash
 npm login
-npm publish            # uses publishConfig.access=public
+npm publish --access public   # required for the first publish of a scoped package
 ```
 
-Then anyone can install it with `npm install -g clipfi`. For updates:
+Then anyone can install it with `npm install -g @entrepreter/clipfi`. For updates:
 `npm version patch && git push --follow-tags && npm publish`.
 
 > Tip: run `npm pack --dry-run` to preview exactly which files get published.
