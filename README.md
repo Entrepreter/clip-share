@@ -1,5 +1,8 @@
 # copifi
 
+[![npm](https://img.shields.io/npm/v/copifi.svg)](https://www.npmjs.com/package/copifi)
+[![license](https://img.shields.io/npm/l/copifi.svg)](./LICENSE)
+
 Shared clipboard for devices on the same WiFi. A host starts a **named room** and gets a
 **join code**. Other devices **discover rooms on the network** and join with that code. Once
 joined, copying anything on any device shows up on all the others — automatically, in the
@@ -7,64 +10,41 @@ background. Fully local: nothing leaves your network.
 
 Runs over self-signed HTTPS so browsers allow clipboard access on other devices.
 
-## Install (each device)
+## Install
 
 Needs [Node.js](https://nodejs.org) 18+ on every device that runs the CLI.
-
-**From npm (once published):**
 
 ```bash
 npm install -g copifi
 ```
 
-**From this folder (before publishing):**
+That gives you the global `copifi` command. Verify with `copifi help`.
+
+Certificates are stored in `~/.copifi/certs` (a user-writable location), so the global install
+works without permission issues.
+
+### Run from source instead
 
 ```bash
+git clone https://github.com/entrepreter/copifi.git
 cd copifi
 npm install
-npm link          # gives you the global `copifi` command (or: npm install -g .)
+npm link          # global `copifi` command — or just use `node cli.js <command>`
 ```
 
-Prefer not to install globally? Use `node cli.js <command>` instead of `copifi <command>`.
+### For maintainers — releasing updates
 
-Certificates are stored in `~/.copifi/certs` (a user-writable location), so a global
-install works without permission issues.
-
-### Publishing (GitHub + npm)
-
-The project is release-ready: git-initialized with commits authored as
-`Shivam Singh <entrepreter@gmail.com>`, `.gitignore`, MIT `LICENSE`, and an npm `files`
-whitelist. The package name is **`copifi`** (unscoped, available on npm). The GitHub URLs point
-to `github.com/entrepreter/copifi` — adjust if your GitHub username differs.
-
-> If `npm publish` is rejected with a "too similar" error, publish scoped instead: set `name` to
-> `@<your-npm-username>/copifi` in `package.json` and run `npm publish --access public`. The
-> installed command stays `copifi` either way.
-
-**Push to GitHub** (create an empty repo named `copifi` on github.com first, or use the
-`gh` CLI):
+The package is published to npm as [`copifi`](https://www.npmjs.com/package/copifi) and the
+source lives at [github.com/entrepreter/copifi](https://github.com/entrepreter/copifi). To ship
+an update:
 
 ```bash
-# option A: GitHub CLI
-gh repo create copifi --public --source=. --remote=origin --push
-
-# option B: manual
-git remote add origin https://github.com/entrepreter/copifi.git
-git branch -M main
-git push -u origin main
-```
-
-**Publish to npm:**
-
-```bash
-npm login
+npm version patch            # bump the version (patch | minor | major)
+git push --follow-tags
 npm publish
 ```
 
-Then anyone can install it with `npm install -g copifi`. For updates:
-`npm version patch && git push --follow-tags && npm publish`.
-
-> Tip: run `npm pack --dry-run` to preview exactly which files get published.
+> Tip: `npm pack --dry-run` previews exactly which files get published.
 
 ## The flow
 
